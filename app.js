@@ -9,7 +9,7 @@ const authorInput = formEl.elements.author_name;
 
 authorInput.value = localStorage.getItem('goodturn-author') || '';
 
-const supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
+const supabaseClient = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
 let posts = [];
 let activeFilter = 'all';
 let searchTerm = '';
@@ -106,7 +106,7 @@ function renderPosts() {
 }
 
 async function loadPosts() {
-  const { data, error } = await supabase
+  const { data, error } = await supabaseClient
     .from('posts')
     .select('*')
     .order('created_at', { ascending: false });
@@ -118,7 +118,7 @@ async function loadPosts() {
 }
 
 function subscribeToPosts() {
-  supabase
+  supabaseClient
     .channel('goodturn-posts')
     .on(
       'postgres_changes',
@@ -154,7 +154,7 @@ async function createPost(event) {
   submitButton.textContent = 'Posting…';
 
   try {
-    const { error } = await supabase.from('posts').insert(post);
+    const { error } = await supabaseClient.from('posts').insert(post);
     if (error) throw error;
     localStorage.setItem('goodturn-author', post.author_name);
     formEl.reset();
@@ -171,7 +171,7 @@ async function createPost(event) {
 
 async function claimPost(id) {
   try {
-    const { error } = await supabase.from('posts').update({ status: 'claimed' }).eq('id', id);
+    const { error } = await supabaseClient.from('posts').update({ status: 'claimed' }).eq('id', id);
     if (error) throw error;
     await loadPosts();
   } catch (error) {
