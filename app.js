@@ -5,6 +5,9 @@ const formEl = document.querySelector('#postForm');
 const statsEl = document.querySelector('#stats');
 const searchInput = document.querySelector('#searchInput');
 const filterButtons = document.querySelectorAll('[data-filter]');
+const authorInput = formEl.elements.author_name;
+
+authorInput.value = localStorage.getItem('goodturn-author') || '';
 
 const supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
 let posts = [];
@@ -153,7 +156,9 @@ async function createPost(event) {
   try {
     const { error } = await supabase.from('posts').insert(post);
     if (error) throw error;
+    localStorage.setItem('goodturn-author', post.author_name);
     formEl.reset();
+    authorInput.value = post.author_name;
     await loadPosts();
   } catch (error) {
     console.error(error);
