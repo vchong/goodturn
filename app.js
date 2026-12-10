@@ -147,6 +147,7 @@ async function createPost(event) {
     type: formData.get('type'),
     description: formData.get('description').trim(),
     status: 'open',
+    created_at: new Date().toISOString(),
   };
 
   const submitButton = formEl.querySelector('button');
