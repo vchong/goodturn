@@ -92,6 +92,68 @@ h1 {
 .empty-card h2 { margin: 0 0 8px; }
 .empty-card p { margin: 0; color: var(--muted); }
 
+.post-card {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid rgba(230, 222, 208, 0.9);
+  border-radius: 28px;
+  padding: 24px;
+  background: rgba(255,255,255,0.84);
+  box-shadow: var(--shadow);
+  backdrop-filter: blur(14px);
+}
+.post-card::before {
+  content: '';
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 7px;
+  background: var(--coral);
+}
+.post-card.offer::before { background: var(--green); }
+.post-card.claimed { opacity: 0.72; }
+.post-card h2 {
+  margin: 16px 0 10px;
+  font-size: clamp(1.35rem, 3vw, 2rem);
+  letter-spacing: -0.045em;
+}
+.post-card p {
+  margin: 0;
+  color: var(--muted);
+  line-height: 1.6;
+}
+.post-meta,
+.post-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+}
+.post-meta {
+  color: var(--muted);
+  font-size: 0.82rem;
+  font-weight: 700;
+}
+.type-badge {
+  border-radius: 999px;
+  padding: 7px 10px;
+  background: rgba(232,115,90,0.12);
+  color: var(--coral);
+}
+.offer .type-badge { background: rgba(34,107,77,0.11); color: var(--green); }
+.post-footer {
+  margin-top: 22px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.author { font-weight: 800; }
+.state {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+}
+
 @media (max-width: 760px) {
   .hero { flex-direction: column; }
   .board { grid-template-columns: 1fr; }
