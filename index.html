@@ -20,6 +20,23 @@
         <div id="connectionStatus" class="status-pill">Connecting…</div>
       </section>
 
+      <section class="composer" aria-labelledby="composerTitle">
+        <div>
+          <p class="eyebrow">Start a good turn</p>
+          <h2 id="composerTitle">What do you need, or what can you offer?</h2>
+        </div>
+        <form id="postForm">
+          <input name="title" required maxlength="90" placeholder="CV review, Docker debugging, Korean translation…" aria-label="Post title" />
+          <input name="author_name" required maxlength="40" placeholder="Your name" aria-label="Your name" />
+          <select name="type" aria-label="Post type">
+            <option value="need">I need help</option>
+            <option value="offer">I can help</option>
+          </select>
+          <textarea name="description" rows="3" maxlength="280" placeholder="Add a little context so the right person can jump in." aria-label="Description"></textarea>
+          <button type="submit">Post to the board</button>
+        </form>
+      </section>
+
       <section id="board" class="board" aria-live="polite">
         <div class="empty-card">
           <h2>Preparing the board…</h2>

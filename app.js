@@ -1,6 +1,7 @@
 const config = window.GOODTURN_CONFIG;
 const statusEl = document.querySelector('#connectionStatus');
 const boardEl = document.querySelector('#board');
+const formEl = document.querySelector('#postForm');
 
 const supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
 let posts = [];
@@ -43,7 +44,7 @@ function postCard(post) {
       <p>${escapeHtml(post.description || 'No extra details yet.')}</p>
       <div class="post-footer">
         <span class="author">${escapeHtml(post.author_name || 'Anonymous neighbor')}</span>
-        <span class="state">${claimed ? 'Claimed' : 'Open'}</span>
+        ${claimed ? '<span class="state">Claimed</span>' : `<button class="claim-button" data-claim-id="${post.id}">I'll help</button>`}
       </div>
     </article>`;
 }
@@ -72,6 +73,46 @@ async function loadPosts() {
   renderPosts();
 }
 
+async function createPost(event) {
+  event.preventDefault();
+  const formData = new FormData(formEl);
+  const post = {
+    title: formData.get('title').trim(),
+    author_name: formData.get('author_name').trim(),
+    type: formData.get('type'),
+    description: formData.get('description').trim(),
+    status: 'open',
+  };
+
+  const submitButton = formEl.querySelector('button');
+  submitButton.disabled = true;
+  submitButton.textContent = 'Posting…';
+
+  try {
+    const { error } = await supabase.from('posts').insert(post);
+    if (error) throw error;
+    formEl.reset();
+    await loadPosts();
+  } catch (error) {
+    console.error(error);
+    alert('Could not create the post. Check the public insert policy in Supabase.');
+  } finally {
+    submitButton.disabled = false;
+    submitButton.textContent = 'Post to the board';
+  }
+}
+
+async function claimPost(id) {
+  try {
+    const { error } = await supabase.from('posts').update({ status: 'claimed' }).eq('id', id);
+    if (error) throw error;
+    await loadPosts();
+  } catch (error) {
+    console.error(error);
+    alert('Could not claim this post. Check the public update policy in Supabase.');
+  }
+}
+
 async function initializeBoard() {
   try {
     await loadPosts();
@@ -86,5 +127,11 @@ async function initializeBoard() {
       </div>`;
   }
 }
+
+formEl.addEventListener('submit', createPost);
+boardEl.addEventListener('click', (event) => {
+  const button = event.target.closest('[data-claim-id]');
+  if (button) claimPost(button.dataset.claimId);
+});
 
 initializeBoard();
