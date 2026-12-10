@@ -2,9 +2,14 @@ const config = window.GOODTURN_CONFIG;
 const statusEl = document.querySelector('#connectionStatus');
 const boardEl = document.querySelector('#board');
 const formEl = document.querySelector('#postForm');
+const statsEl = document.querySelector('#stats');
+const searchInput = document.querySelector('#searchInput');
+const filterButtons = document.querySelectorAll('[data-filter]');
 
 const supabase = window.supabase.createClient(config.supabaseUrl, config.supabaseKey);
 let posts = [];
+let activeFilter = 'all';
+let searchTerm = '';
 
 function setConnectionState(state, label) {
   statusEl.className = `status-pill ${state}`;
@@ -60,17 +65,41 @@ function upsertPost(post) {
   sortPosts();
 }
 
+function visiblePosts() {
+  return posts.filter((post) => {
+    const matchesFilter =
+      activeFilter === 'all' ||
+      post.type === activeFilter ||
+      post.status === activeFilter;
+    const haystack = `${post.title || ''} ${post.description || ''} ${post.author_name || ''}`.toLowerCase();
+    return matchesFilter && haystack.includes(searchTerm);
+  });
+}
+
+function renderStats() {
+  const openNeeds = posts.filter((post) => post.type === 'need' && post.status !== 'claimed').length;
+  const openOffers = posts.filter((post) => post.type === 'offer' && post.status !== 'claimed').length;
+  const claimed = posts.filter((post) => post.status === 'claimed').length;
+  statsEl.innerHTML = `<strong>${openNeeds}</strong> open needs · <strong>${openOffers}</strong> open offers · <strong>${claimed}</strong> connections made`;
+}
+
 function renderPosts() {
-  if (!posts.length) {
+  renderStats();
+  const filtered = visiblePosts();
+
+  if (!filtered.length) {
+    const emptyCopy = posts.length
+      ? ['Nothing matches', 'Try another search or filter.']
+      : ['No posts yet', 'The first request or offer will appear here.'];
     boardEl.innerHTML = `
       <div class="empty-card">
-        <h2>No posts yet</h2>
-        <p>The first request or offer will appear here.</p>
+        <h2>${emptyCopy[0]}</h2>
+        <p>${emptyCopy[1]}</p>
       </div>`;
     return;
   }
 
-  boardEl.innerHTML = posts.map(postCard).join('');
+  boardEl.innerHTML = filtered.map(postCard).join('');
 }
 
 async function loadPosts() {
@@ -166,6 +195,17 @@ formEl.addEventListener('submit', createPost);
 boardEl.addEventListener('click', (event) => {
   const button = event.target.closest('[data-claim-id]');
   if (button) claimPost(button.dataset.claimId);
+});
+searchInput.addEventListener('input', (event) => {
+  searchTerm = event.target.value.trim().toLowerCase();
+  renderPosts();
+});
+filterButtons.forEach((button) => {
+  button.addEventListener('click', () => {
+    activeFilter = button.dataset.filter;
+    filterButtons.forEach((item) => item.classList.toggle('active', item === button));
+    renderPosts();
+  });
 });
 
 initializeBoard();

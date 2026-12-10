@@ -37,6 +37,20 @@
         </form>
       </section>
 
+      <section class="board-toolbar" aria-label="Board controls">
+        <div id="stats" class="stats">Loading community activity…</div>
+        <div class="controls">
+          <div class="filters" role="group" aria-label="Filter posts">
+            <button type="button" class="filter active" data-filter="all">All</button>
+            <button type="button" class="filter" data-filter="need">Needs</button>
+            <button type="button" class="filter" data-filter="offer">Offers</button>
+            <button type="button" class="filter" data-filter="open">Open</button>
+            <button type="button" class="filter" data-filter="claimed">Claimed</button>
+          </div>
+          <input id="searchInput" type="search" placeholder="Search posts…" aria-label="Search posts" />
+        </div>
+      </section>
+
       <section id="board" class="board" aria-live="polite">
         <div class="empty-card">
           <h2>Preparing the board…</h2>
