@@ -1,0 +1,98 @@
+:root {
+  color-scheme: light;
+  font-family: Inter, ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --ink: #17211b;
+  --muted: #66756c;
+  --paper: #fbf8f1;
+  --card: #ffffff;
+  --line: #e6ded0;
+  --green: #226b4d;
+  --green-dark: #164a35;
+  --amber: #f2b84b;
+  --coral: #e8735a;
+  --shadow: 0 18px 50px rgba(34, 55, 43, 0.13);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  min-height: 100vh;
+  color: var(--ink);
+  background:
+    radial-gradient(circle at top left, rgba(242, 184, 75, 0.22), transparent 28rem),
+    radial-gradient(circle at top right, rgba(34, 107, 77, 0.16), transparent 30rem),
+    var(--paper);
+}
+
+.shell {
+  width: min(1180px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0 56px;
+}
+
+.hero {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 24px;
+  margin-bottom: 28px;
+}
+
+.eyebrow {
+  margin: 0 0 8px;
+  color: var(--green);
+  font-size: 0.78rem;
+  font-weight: 800;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+h1 {
+  margin: 0;
+  font-size: clamp(3rem, 8vw, 6.8rem);
+  line-height: 0.88;
+  letter-spacing: -0.08em;
+}
+
+.tagline {
+  max-width: 600px;
+  margin: 18px 0 0;
+  color: var(--muted);
+  font-size: clamp(1rem, 2vw, 1.28rem);
+}
+
+.status-pill {
+  flex: 0 0 auto;
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: 10px 14px;
+  background: rgba(255,255,255,0.76);
+  color: var(--muted);
+  font-size: 0.9rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(34, 55, 43, 0.08);
+}
+.status-pill.online { color: var(--green); border-color: rgba(34,107,77,0.28); }
+.status-pill.offline { color: var(--coral); border-color: rgba(232,115,90,0.34); }
+
+.board {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px;
+}
+
+.empty-card {
+  grid-column: 1 / -1;
+  border: 1px dashed var(--line);
+  border-radius: 28px;
+  padding: 48px;
+  background: rgba(255,255,255,0.58);
+  text-align: center;
+}
+.empty-card h2 { margin: 0 0 8px; }
+.empty-card p { margin: 0; color: var(--muted); }
+
+@media (max-width: 760px) {
+  .hero { flex-direction: column; }
+  .board { grid-template-columns: 1fr; }
+}
