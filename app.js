@@ -49,6 +49,17 @@ function postCard(post) {
     </article>`;
 }
 
+function sortPosts() {
+  posts.sort((a, b) => new Date(b.created_at || 0) - new Date(a.created_at || 0));
+}
+
+function upsertPost(post) {
+  const index = posts.findIndex((item) => item.id === post.id);
+  if (index === -1) posts.push(post);
+  else posts[index] = post;
+  sortPosts();
+}
+
 function renderPosts() {
   if (!posts.length) {
     boardEl.innerHTML = `
@@ -70,7 +81,29 @@ async function loadPosts() {
 
   if (error) throw error;
   posts = data || [];
+  sortPosts();
   renderPosts();
+}
+
+function subscribeToPosts() {
+  supabase
+    .channel('goodturn-posts')
+    .on(
+      'postgres_changes',
+      { event: '*', schema: 'public', table: 'posts' },
+      (payload) => {
+        if (payload.eventType === 'DELETE') {
+          posts = posts.filter((post) => post.id !== payload.old.id);
+        } else {
+          upsertPost(payload.new);
+        }
+        renderPosts();
+      },
+    )
+    .subscribe((status) => {
+      if (status === 'SUBSCRIBED') setConnectionState('online', 'Live updates connected');
+      if (status === 'CHANNEL_ERROR' || status === 'TIMED_OUT') setConnectionState('offline', 'Realtime connection issue');
+    });
 }
 
 async function createPost(event) {
@@ -117,6 +150,7 @@ async function initializeBoard() {
   try {
     await loadPosts();
     setConnectionState('online', 'Connected to Supabase');
+    subscribeToPosts();
   } catch (error) {
     console.error(error);
     setConnectionState('offline', 'Connection issue');
