@@ -6,6 +6,12 @@ const statsEl = document.querySelector('#stats');
 const searchInput = document.querySelector('#searchInput');
 const filterButtons = document.querySelectorAll('[data-filter]');
 const authorInput = formEl.elements.author_name;
+const formStatusEl = document.querySelector('#formStatus');
+
+const POST_COOLDOWN_MS = 30_000;
+const POST_WINDOW_MS = 10 * 60 * 1000;
+const POSTS_PER_WINDOW = 5;
+const POST_TIMES_KEY = 'goodturn-post-times';
 
 authorInput.value = localStorage.getItem('goodturn-author') || '';
 
@@ -13,6 +19,46 @@ const supabaseClient = window.supabase.createClient(config.supabaseUrl, config.s
 let posts = [];
 let activeFilter = 'all';
 let searchTerm = '';
+
+function recentPostTimes() {
+  let times = [];
+  try {
+    times = JSON.parse(localStorage.getItem(POST_TIMES_KEY) || '[]');
+  } catch {
+    times = [];
+  }
+
+  const cutoff = Date.now() - POST_WINDOW_MS;
+  const recent = times
+    .filter((time) => Number.isFinite(time) && time > cutoff)
+    .sort((a, b) => a - b);
+  localStorage.setItem(POST_TIMES_KEY, JSON.stringify(recent));
+  return recent;
+}
+
+function postingLimitMessage() {
+  const times = recentPostTimes();
+  const now = Date.now();
+  const newest = times.at(-1);
+
+  if (newest && now - newest < POST_COOLDOWN_MS) {
+    const seconds = Math.ceil((POST_COOLDOWN_MS - (now - newest)) / 1000);
+    return `Please wait ${seconds}s before posting again.`;
+  }
+
+  if (times.length >= POSTS_PER_WINDOW) {
+    const minutes = Math.ceil((POST_WINDOW_MS - (now - times[0])) / 60000);
+    return `Demo posting limit reached. Try again in about ${minutes}m.`;
+  }
+
+  return null;
+}
+
+function recordPostTime() {
+  const times = recentPostTimes();
+  times.push(Date.now());
+  localStorage.setItem(POST_TIMES_KEY, JSON.stringify(times));
+}
 
 function setConnectionState(state, label) {
   statusEl.className = `status-pill ${state}`;
@@ -140,6 +186,14 @@ function subscribeToPosts() {
 
 async function createPost(event) {
   event.preventDefault();
+  formStatusEl.textContent = '';
+
+  const limitMessage = postingLimitMessage();
+  if (limitMessage) {
+    formStatusEl.textContent = limitMessage;
+    return;
+  }
+
   const formData = new FormData(formEl);
   const post = {
     title: formData.get('title').trim(),
@@ -158,12 +212,14 @@ async function createPost(event) {
     const { error } = await supabaseClient.from('posts').insert(post);
     if (error) throw error;
     localStorage.setItem('goodturn-author', post.author_name);
+    recordPostTime();
     formEl.reset();
+    formStatusEl.textContent = 'Posted. It should appear on the board immediately.';
     authorInput.value = post.author_name;
     await loadPosts();
   } catch (error) {
     console.error(error);
-    alert('Could not create the post. Check the public insert policy in Supabase.');
+    formStatusEl.textContent = 'Could not create the post. Check the public insert policy in Supabase.';
   } finally {
     submitButton.disabled = false;
     submitButton.textContent = 'Post to the board';

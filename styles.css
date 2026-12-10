@@ -224,8 +224,16 @@ h1 {
   box-shadow: 0 0 0 4px rgba(34,107,77,0.12);
 }
 #postForm textarea,
-#postForm button { grid-column: 1 / -1; }
+#postForm button,
+#formStatus { grid-column: 1 / -1; }
 #postForm textarea { resize: vertical; min-height: 92px; }
+#formStatus {
+  min-height: 1.3em;
+  margin: -2px 0 0;
+  color: var(--green);
+  font-size: 0.9rem;
+  font-weight: 700;
+}
 button {
   border: 0;
   border-radius: 16px;
