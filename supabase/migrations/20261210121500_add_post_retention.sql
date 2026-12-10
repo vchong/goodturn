@@ -59,7 +59,10 @@ after insert on public.posts
 for each statement
 execute function public.enforce_posts_retention_trigger();
 
-create extension if not exists pg_cron;
+create extension if not exists pg_cron with schema pg_catalog;
+
+grant usage on schema cron to postgres;
+grant all privileges on all tables in schema cron to postgres;
 
 select cron.schedule(
   'goodturn-post-retention',
